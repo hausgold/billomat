@@ -1,5 +1,9 @@
 ### next
 
+* TODO: Replace this bullet point with an actual description of a change.
+
+### 2.11.0 (9 December 2026)
+
 * Added the e-invoice actions (validate, ZUGFeRD, XML) ([#51](https://github.com/hausgold/billomat/pull/51))
 
 ### 2.10.0 (28 September 2026)
