@@ -37,6 +37,27 @@ module Billomat
       def to_pdf
         Billomat::Actions::Pdf.new(id).call
       end
+
+      # Validates whether Billomat can build an e-invoice from the invoice.
+      #
+      # @raise [Billomat::EInvoiceValidationError] with the findings
+      def validate_e_invoice
+        Billomat::Actions::ValidateEInvoice.new(id).call
+      end
+
+      # Generates the ZUGFeRD PDF of the completed invoice.
+      #
+      # @return [Hash] the document details incl. a temporary download +url+
+      def zugferd
+        Billomat::Actions::EInvoice.new(id, :zugferd).call
+      end
+
+      # Generates the e-invoice XML (CII) of the completed invoice.
+      #
+      # @return [Hash] the document details incl. a temporary download +url+
+      def e_invoice_xml
+        Billomat::Actions::EInvoice.new(id, :xml).call
+      end
     end
   end
 end
