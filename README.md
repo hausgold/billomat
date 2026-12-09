@@ -13,6 +13,7 @@ online accounting service.
 - [Usage](#usage)
   - [Configuration](#configuration)
   - [Basic usage](#basic-usage)
+  - [E-invoices](#e-invoices)
 - [Development](#development)
 - [Code of Conduct](#code-of-conduct)
 - [Contributing](#contributing)
@@ -91,6 +92,43 @@ client.save
 client.delete
 => true
 ```
+
+### E-invoices
+
+Billomat builds e-invoices (ZUGFeRD / Factur-X, EN 16931) from regular
+invoices. Validation works on drafts, the documents require a completed
+invoice. Billomat stores the document on the first call, a later
+`#send_email` attaches the e-invoice instead of the plain PDF.
+
+```ruby
+invoice = Billomat::Models::Invoice.find('1234')
+
+invoice.validate_e_invoice
+=> true
+# On violated business rules it raises a Billomat::EInvoiceValidationError,
+# its #findings lists them, e.g. ['Field "buyer_reference" is required']
+
+invoice.complete!
+invoice.zugferd
+=> { 'element_id' => '1234', 'type' => 'zugferd',
+     'filename' => 'invoice_1234.pdf', 'url' => 'https://...' }
+invoice.e_invoice_xml
+=> { 'element_id' => '1234', 'type' => 'e-invoice',
+     'filename' => 'invoice_1234.xml', 'url' => 'https://...' }
+```
+
+The `url` is valid for 20 minutes, call again for a fresh one. The ZUGFeRD PDF
+requires a PDF/A invoice template.
+
+These invoice and invoice item attributes feed into the e-invoice and are passed
+through as-is:
+
+* `unit` (invoice item): the unit of the quantity, e.g. `Stück`
+* `tax_id` (invoice item): the ID of a configured tax rate
+* `payment_types` (invoice): the accepted payment methods, e.g.
+  `CASH,BANK_TRANSFER,PAYPAL`
+* `facturx_reference` (invoice): the buyer's order reference, available when
+  the e-invoice fields are enabled for your own company (`/clients/myself`)
 
 ## Development
 

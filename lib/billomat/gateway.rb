@@ -31,9 +31,20 @@ module Billomat
     # @return [String, nil] the extracted error message
     def unpack_error_message(original_exception)
       body = original_exception.response&.body
-      JSON.parse(body).dig('errors', 'error') || body if body
+      error = JSON.parse(body).dig('errors', 'error') if body
+      error.is_a?(Array) ? error.join(', ') : error || body
     rescue JSON::ParserError
       body[0, 127] # probably HTML, thus only take the first few bytes
+    end
+  end
+
+  # Raised if Billomat can not build a valid e-invoice from an invoice.
+  class EInvoiceValidationError < GatewayError
+    # @return [Array<String>] the findings reported by Billomat, e.g.
+    #   +['Field "buyer_reference" is required']+
+    def findings
+      Array(JSON.parse(original_exception.response.body)
+        .dig('errors', 'error'))
     end
   end
 

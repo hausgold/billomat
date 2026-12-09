@@ -58,6 +58,8 @@ RSpec.describe Billomat::Gateway do
   describe '#run' do
     let(:callback) { instance_double(Proc) }
 
+    after { Billomat.configuration.after_response = proc {} }
+
     context 'when API Call is successful' do
       let(:execute_args) do
         {
