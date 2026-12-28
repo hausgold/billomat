@@ -1,6 +1,10 @@
 ### next
 
-* Added Ruby 4.1 support (#52)
+* TODO: Replace this bullet point with an actual description of a change.
+
+### 2.12.0 (28 December 2026)
+
+* Added Ruby 4.1 support ([#52](https://github.com/hausgold/billomat/pull/52))
 
 ### 2.11.0 (9 December 2026)
 
